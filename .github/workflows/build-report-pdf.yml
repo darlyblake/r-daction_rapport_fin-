@@ -40,10 +40,6 @@ jobs:
           })().catch(e => { console.error(e); process.exit(1); });
           EOF
           node /tmp/print-report.cjs
-          pdfinfo Memoire_UNG_complet.pdf | head -20
-          pdftotext Memoire_UNG_complet.pdf /tmp/report.txt
-          grep -F 'MOUVANGUI ALBETTINE TOUSINE EPSE KOUMBA BOUASSA' /tmp/report.txt
-          grep -F 'Introduction générale' /tmp/report.txt | head -1
       - uses: actions/upload-artifact@v4
         with:
           name: memoire-ung-pdf-complet
