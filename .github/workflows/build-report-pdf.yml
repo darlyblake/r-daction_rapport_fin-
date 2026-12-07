@@ -20,8 +20,8 @@ jobs:
       - name: Print complete HTML report to PDF
         run: |
           cat > /tmp/print-report.cjs <<'EOF'
-          const { chromium } = require(path.resolve('node_modules/playwright'));
           const path = require('path');
+          const { chromium } = require(path.resolve('node_modules/playwright'));
           (async () => {
             const browser = await chromium.launch({ headless: true });
             const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
