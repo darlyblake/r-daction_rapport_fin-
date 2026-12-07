@@ -1,0 +1,52 @@
+name: Build complete thesis PDF
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'Projet_fin_licence_UNG_version_HTML_corrige.html'
+      - '.github/workflows/build-report-pdf.yml'
+jobs:
+  build-pdf:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install Chromium
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Print complete HTML report to PDF
+        run: |
+          cat > /tmp/print-report.cjs <<'EOF'
+          const { chromium } = require('playwright');
+          const path = require('path');
+          (async () => {
+            const browser = await chromium.launch({ headless: true });
+            const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+            const file = path.resolve('Projet_fin_licence_UNG_version_HTML_corrige.html');
+            await page.goto('file://' + file, { waitUntil: 'load' });
+            await page.evaluate(() => document.fonts.ready);
+            await page.emulateMedia({ media: 'print' });
+            await page.pdf({
+              path: 'Memoire_UNG_complet.pdf',
+              format: 'A4',
+              printBackground: true,
+              preferCSSPageSize: true,
+              displayHeaderFooter: false
+            });
+            await browser.close();
+          })().catch(e => { console.error(e); process.exit(1); });
+          EOF
+          node /tmp/print-report.cjs
+          pdfinfo Memoire_UNG_complet.pdf | head -20
+          pdftotext Memoire_UNG_complet.pdf /tmp/report.txt
+          grep -F 'MOUVANGUI ALBETTINE TOUSINE EPSE KOUMBA BOUASSA' /tmp/report.txt
+          grep -F 'Introduction générale' /tmp/report.txt | head -1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: memoire-ung-pdf-complet
+          path: Memoire_UNG_complet.pdf
+          if-no-files-found: error
+          retention-days: 7
